@@ -14,30 +14,34 @@ function useQuizGenerator() {
     let data;
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${import.meta.env.VITE_GEMINI_API_KEY}`,
+        'https://api.groq.com/openai/v1/chat/completions',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`
+          },
           body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: `Generate 5 multiple choice questions from the text below.
+            model: 'llama-3.3-70b-versatile',
+            messages: [{
+              role: 'user',
+              content: `Generate 5 multiple choice questions from the text below.
 Each question must have exactly 4 options labeled A, B, C, D.
 Mark the correct answer.
 Return ONLY a JSON array, no extra text:
 [{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"A"}]
 
 Text: ${text.slice(0, 3000)}`
-              }]
             }]
           })
         }
       );
 
       data = await response.json();
-      const raw = data.candidates[0].content.parts[0].text;
-      const clean = raw.replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(clean);
+     const raw = data.choices[0].message.content;
+const clean = raw.replace(/```json|```/g, '').trim();
+const jsonMatch = clean.match(/\[[\s\S]*\]/);
+const parsed = JSON.parse(jsonMatch[0]);
       setQuiz(parsed);
     } catch (err) {
       setError('Error: ' + err.message + ' ' + JSON.stringify(data));
