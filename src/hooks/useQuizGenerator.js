@@ -5,52 +5,36 @@ function useQuizGenerator() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const generateQuiz = async (text) => {
-    if (!text) return;
+  const clearError = () => setError('');
+
+  const generateQuiz = async (file) => {
+    if (!file) return;
     setLoading(true);
     setError('');
     setQuiz([]);
 
-    let data;
     try {
-      const response = await fetch(
-        'https://api.groq.com/openai/v1/chat/completions',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            messages: [{
-              role: 'user',
-              content: `Generate 5 multiple choice questions from the text below.
-Each question must have exactly 4 options labeled A, B, C, D.
-Mark the correct answer.
-Return ONLY a JSON array, no extra text:
-[{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"A"}]
+      const formData = new FormData();
+      formData.append('pdf', file);
 
-Text: ${text.slice(0, 3000)}`
-            }]
-          })
-        }
-      );
+      const response = await fetch('http://localhost:5252/api/quiz/generate', {
+        method: 'POST',
+        body: formData
+      });
 
-      data = await response.json();
-     const raw = data.choices[0].message.content;
-const clean = raw.replace(/```json|```/g, '').trim();
-const jsonMatch = clean.match(/\[[\s\S]*\]/);
-const parsed = JSON.parse(jsonMatch[0]);
+      const raw = await response.text();
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const jsonMatch = clean.match(/\[[\s\S]*\]/);
+      const parsed = JSON.parse(jsonMatch[0]);
       setQuiz(parsed);
     } catch (err) {
-      setError('Error: ' + err.message + ' ' + JSON.stringify(data));
+      setError('Error: ' + err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  return { quiz, loading, error, generateQuiz };
+  return { quiz, loading, error, generateQuiz, clearError };
 }
 
 export default useQuizGenerator;
