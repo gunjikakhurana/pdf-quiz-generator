@@ -18,7 +18,7 @@ function useQuizGenerator() {
       formData.append('pdf', file);
       formData.append('difficulty', difficulty);
 
-      const response = await fetch('http://pdf-quiz-backend-production.up.railway.app/api/quiz/generate', {
+      const response = await fetch('https://pdf-quiz-backend-production.up.railway.app/api/quiz/generate', {
         method: 'POST',
         body: formData
       });
@@ -27,7 +27,6 @@ function useQuizGenerator() {
       const clean = raw.replace(/```json|```/g, '').trim();
       const jsonMatch = clean.match(/\[[\s\S]*\]/);
       const parsed = JSON.parse(jsonMatch[0]);
-      console.log('parsed quiz:', parsed);
       setQuiz(parsed);
     } catch (err) {
       setError('Error: ' + err.message);
