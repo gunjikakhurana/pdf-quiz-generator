@@ -18,7 +18,7 @@ function useQuizGenerator() {
       formData.append('pdf', file);
       formData.append('difficulty', difficulty);
 
-      const response = await fetch('http://localhost:5252/api/quiz/generate', {
+      const response = await fetch('http://pdf-quiz-backend-production.up.railway.app/api/quiz/generate', {
         method: 'POST',
         body: formData
       });
